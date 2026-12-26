@@ -1,0 +1,93 @@
+# Moves each package to its app's last release: it looks every hour, so that
+# the apps' repositories need no access to this one. A package is installed
+# before its change is pushed. When one fails, the others are still updated.
+name: Update
+
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write # to keep the schedule on
+      contents: read
+    outputs:
+      updates: ${{ steps.compare.outputs.updates }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # GitHub turns off the schedules of a repository without any activity
+      # for 60 days: turning it on again starts the count over.
+      - name: Keep the schedule on
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --silent --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/enable"
+      - name: Compare the packages with the last releases
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          updates='[]'
+          failed=
+          for path in packages/*.sh; do
+            package=$(basename "$path" .sh)
+            if ! latest=$(scripts/latest.sh "$package"); then
+              echo "::error::can't find the last release of $package"
+              failed=yes
+              continue
+            fi
+            if [ "$(scripts/current.sh "$package")" = "$latest" ]; then
+              echo "$package is at $latest already"
+            else
+              echo "$package: $latest is out"
+              updates=$(jq -c --arg p "$package" --arg v "$latest" '. + [{package: $p, version: $v}]' <<< "$updates")
+            fi
+          done
+          echo "updates=$updates" >> "$GITHUB_OUTPUT"
+          [ -z "$failed" ]
+
+  update:
+    needs: look
+    # Also when `look` failed for one package only.
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main'
+      && needs.look.outputs.updates != '' && needs.look.outputs.updates != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 1 # one push to main at a time
+      matrix:
+        include: ${{ fromJSON(needs.look.outputs.updates) }}
+    name: update (${{ matrix.package }})
+    runs-on: macos-15
+    permissions:
+      contents: write # the package's commit
+    env:
+      PACKAGE: ${{ matrix.package }}
+      VERSION: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main # with the commits of the packages before this one
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/update.sh "$PACKAGE" "$VERSION"
+      - run: brew update --quiet
+      - env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+        run: scripts/check.sh "$PACKAGE" --install
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --all -m "feat: $PACKAGE v$VERSION"
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -1,0 +1,41 @@
+# Checks each package on every pull request, and installs it: casks on macOS,
+# formulae on macOS and Linux.
+name: Checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scripts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: shellcheck -x scripts/*.sh packages/*.sh
+
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: desktop
+            os: macos-15
+    name: ${{ matrix.package }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Homebrew is on the Linux runners, but not in their PATH.
+      - if: runner.os == 'Linux'
+        run: echo /home/linuxbrew/.linuxbrew/bin >> "$GITHUB_PATH"
+      - run: brew update --quiet
+      - env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ matrix.package }}
+        run: scripts/check.sh "$PACKAGE" --install
