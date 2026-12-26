@@ -5,6 +5,7 @@ The [Homebrew](https://brew.sh) tap of the BusyPeople apps. Today:
 | Package | What | Install |
 | --- | --- | --- |
 | [`desktop`](#desktop) | The [desktop app](https://github.com/busypeopleapp/desktop), in beta, on macOS 13 or later | `brew install --cask busypeopleapp/tap/desktop` |
+| [`bp`](#bp) | The [command line app](https://github.com/busypeopleapp/cli), on macOS and Linux | `brew install busypeopleapp/tap/bp` |
 
 ## desktop
 
@@ -30,6 +31,17 @@ brew uninstall --cask --zap busypeopleapp/tap/desktop   # removes them too
 ```
 
 Sessions stay in the Keychain either way: sign out in the app first to remove them.
+
+## bp
+
+```sh
+brew upgrade busypeopleapp/tap/bp     # moves to the latest version
+brew uninstall busypeopleapp/tap/bp   # keeps your settings
+```
+
+It comes with its man pages (`man bp`) and its completion for bash, zsh and fish, which work once [your shell loads Homebrew's](https://docs.brew.sh/Shell-Completion). The tap only has stable versions.
+
+Your settings and the list of your workspaces stay in `~/.config/busypeople` after an uninstall. To remove your sessions too, run `bp auth logout --all` before you uninstall it.
 
 ## How it works
 

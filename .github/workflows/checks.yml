@@ -27,6 +27,10 @@ jobs:
         include:
           - package: desktop
             os: macos-15
+          - package: bp
+            os: macos-15
+          - package: bp
+            os: ubuntu-24.04
     name: ${{ matrix.package }} (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     steps:
