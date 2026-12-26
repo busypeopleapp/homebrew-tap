@@ -1,6 +1,11 @@
 # Moves each package to its app's last release: it looks every hour, so that
 # the apps' repositories need no access to this one. A package is installed
 # before its change is pushed. When one fails, the others are still updated.
+#
+# The rules of main want reviewed pull requests, and let the release bot (a
+# GitHub App) through: the commits are made with its token. Its client ID is
+# the variable RELEASE_BOT_CLIENT_ID, its private key the secret
+# RELEASE_BOT_PRIVATE_KEY of the environment `release-bot`.
 name: Update
 
 on:
@@ -69,8 +74,11 @@ jobs:
         include: ${{ fromJSON(needs.look.outputs.updates) }}
     name: update (${{ matrix.package }})
     runs-on: macos-15
+    # The bot's key is a secret of this environment, which only main can use:
+    # a workflow changed on another branch can't read it.
+    environment: release-bot
     permissions:
-      contents: write # the package's commit
+      contents: read
     env:
       PACKAGE: ${{ matrix.package }}
       VERSION: ${{ matrix.version }}
@@ -85,9 +93,13 @@ jobs:
       - env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
         run: scripts/check.sh "$PACKAGE" --install
-      - run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit --all -m "feat: $PACKAGE v$VERSION"
-          git pull --rebase origin main
-          git push origin HEAD:main
+      # Only now, once the package works. For this repository only.
+      - id: bot
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+          permission-contents: write
+      - env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+        run: scripts/commit.sh "$PACKAGE"
