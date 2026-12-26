@@ -10,23 +10,23 @@ class Bp < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/busypeopleapp/cli/releases/download/v0.2.0/bp_0.2.0_darwin_arm64.tar.gz"
-      sha256 "e2c0ca356991bebc0797d36466180b82be0c0751216b0e55e913eba3ed989301"
+      url "https://github.com/busypeopleapp/cli/releases/download/v0.3.0/bp_0.3.0_darwin_arm64.tar.gz"
+      sha256 "6102abf5a8ed4350753789e858f5bb010ecf4db2b9d591c8b7b9cc3310fb0c79"
     end
     on_intel do
-      url "https://github.com/busypeopleapp/cli/releases/download/v0.2.0/bp_0.2.0_darwin_amd64.tar.gz"
-      sha256 "bd8ac09e6ba62753de3b9e8077f205d7a17e7b28077ec013904b03c79eb3dd48"
+      url "https://github.com/busypeopleapp/cli/releases/download/v0.3.0/bp_0.3.0_darwin_amd64.tar.gz"
+      sha256 "b61b229046f0aedeca51d733a4a7554f9adcd262509b471913e010d46f55bd16"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/busypeopleapp/cli/releases/download/v0.2.0/bp_0.2.0_linux_arm64.tar.gz"
-      sha256 "4b95d554d3d3602d888a62bc0e9db002d72ec8623af0fdfa41f91a19183c34b8"
+      url "https://github.com/busypeopleapp/cli/releases/download/v0.3.0/bp_0.3.0_linux_arm64.tar.gz"
+      sha256 "7cb08b9fddc0696b68e79b553fdc9921f8cfc801a6ae7a99ca34f4f49164c7eb"
     end
     on_intel do
-      url "https://github.com/busypeopleapp/cli/releases/download/v0.2.0/bp_0.2.0_linux_amd64.tar.gz"
-      sha256 "c97f3e2d7dbc528b383b32730697e81ceb5d5c1b6c45b5596e73e6b9d827bee2"
+      url "https://github.com/busypeopleapp/cli/releases/download/v0.3.0/bp_0.3.0_linux_amd64.tar.gz"
+      sha256 "5084b18fc20c4592d818044256f6e2f6fb63fd98cf6338791171152bc963c359"
     end
   end
 
