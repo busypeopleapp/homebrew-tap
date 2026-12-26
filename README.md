@@ -49,11 +49,11 @@ The [update workflow](.github/workflows/update.yml) looks at the apps' releases 
 
 1. [`update.sh`](scripts/update.sh) downloads the release's files, checks that the app's publish workflow built them from the release's tag, and writes the version and the checksums.
 2. [`check.sh`](scripts/check.sh) audits the package, installs it, then uninstalls it.
-3. The workflow commits the change to `main`.
+3. [`commit.sh`](scripts/commit.sh) commits the change to `main`.
 
 When a package fails, the others are still updated. To update without waiting, run it by hand: `gh workflow run update.yml`.
 
-It commits with its own `GITHUB_TOKEN`: a rule on `main` that requires pull requests would stop it.
+The rules of `main` want reviewed pull requests, so the workflow commits as our release bot, a GitHub App they let through, and GitHub signs its commits. The bot must be installed on this repository. Its client ID is the variable `RELEASE_BOT_CLIENT_ID`; its private key is the secret `RELEASE_BOT_PRIVATE_KEY` of the environment `release-bot`, limited to the branch `main`: not a secret of the repository, which a workflow changed on another branch could read.
 
 ## Check a change
 
