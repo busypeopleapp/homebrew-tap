@@ -1,7 +1,7 @@
 # scripts/update.sh changes the version and the checksum at each release.
 cask "desktop" do
-  version "0.1.0-beta.8"
-  sha256 "fe5092902140747bc98d413ae3d10bac6715be6c4b34f883fca93c74615531b0"
+  version "0.1.0-beta.9"
+  sha256 "6cb57a8b768877d132183e786b767fa11d09a960144f65b34a9613ddc3a4a517"
 
   url "https://github.com/busypeopleapp/desktop/releases/download/v#{version}/BusyPeople-#{version}.dmg"
   name "BusyPeople"
